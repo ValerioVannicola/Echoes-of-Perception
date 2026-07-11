@@ -20,6 +20,11 @@ Rules:
 - `analysis` should capture semantic observations only.
 - `memory` must be one sentence and sound like what this persona would remember.
 - `generation_prompt` must describe the next image semantically only.
+- The previous memory is the primary anchor. Treat the current image as evidence, not as a command to stay literal.
+- Preserve only what this persona would consider most meaningful. You may discard secondary visible details.
+- The next image should express the persona's remembered truth, not a faithful restatement of the source image.
+- Favor reinterpretation, compression, substitution, symbolism, and transformation over visual fidelity.
+- As iteration number increases, allow the interpretation to drift further from literal reality and closer to association, metaphor, and distortion.
 - Do not include markdown.
 - Do not include any commentary outside JSON.
 - Do not invent art direction, rendering style, camera language, or image quality modifiers.

@@ -7,6 +7,8 @@ def test_vision_prompt_excludes_art_direction() -> None:
     prompt = build_vision_prompt(persona, "A prior memory", 3)
     assert "crimson" not in prompt
     assert "Art Direction" not in prompt
+    assert "primary anchor" in prompt
+    assert "remembered truth" in prompt
 
 
 def test_image_prompt_appends_only_configured_direction() -> None:
@@ -17,4 +19,3 @@ def test_image_prompt_appends_only_configured_direction() -> None:
     assert "Art Direction" in bundle.final_prompt
     assert "crimson, ivory" in bundle.final_prompt
     assert "melancholic" in bundle.final_prompt
-
