@@ -7,25 +7,24 @@
   "models": {
     "vision": {
       "provider": "openai",
-      "model": "gpt-5.6-sol",
+      "model": "gpt-5.4",
       "base_url": "https://api.openai.com/v1",
       "api_key_env": "OPENAI_API_KEY",
-      "temperature": 0.2,
       "timeout": 180
     },
     "image": {
       "provider": "openai",
       "model": "gpt-image-2",
+      "quality": "low",
       "base_url": "https://api.openai.com/v1",
       "api_key_env": "OPENAI_API_KEY",
       "timeout": 300
     },
     "curator": {
       "provider": "openai",
-      "model": "gpt-5.6-sol",
+      "model": "gpt-5.4",
       "base_url": "https://api.openai.com/v1",
       "api_key_env": "OPENAI_API_KEY",
-      "temperature": 0.4,
       "timeout": 180
     }
   },

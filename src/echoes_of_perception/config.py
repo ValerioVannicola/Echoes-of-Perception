@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -26,6 +26,7 @@ class ModelConfig(BaseModel):
     base_url_env: str | None = None
     api_key_env: str | None = None
     temperature: float | None = None
+    quality: Literal["low", "medium", "high", "auto"] = "auto"
     timeout: float = 180.0
 
     @model_validator(mode="after")

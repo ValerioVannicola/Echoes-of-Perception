@@ -98,4 +98,3 @@ This is separate from persona meaning. Personas influence interpretation and mem
 ## Local Secrets
 
 The CLI reads every `KEY=VALUE` file in `.env/` before it loads config. Keep local keys there and out of git.
-

@@ -76,11 +76,25 @@ def _http_json(
 ) -> tuple[bytes, dict[str, str]]:
     data = None if payload is None else json.dumps(payload).encode("utf-8")
     request = Request(url, data=data, headers=headers, method=method)
+    retryable = {429, 500, 502, 503, 504, 520}
+    delay = 1.0
     try:
-        with urlopen(request, timeout=timeout) as response:
-            body = response.read()
-            response_headers = {key.lower(): value for key, value in response.headers.items()}
-            return body, response_headers
+        for attempt in range(3):
+            try:
+                with urlopen(request, timeout=timeout) as response:
+                    body = response.read()
+                    response_headers = {
+                        key.lower(): value for key, value in response.headers.items()
+                    }
+                    return body, response_headers
+            except HTTPError as exc:
+                body = exc.read() if exc.fp else b""
+                message = body.decode("utf-8", errors="replace")[:300]
+                if exc.code in retryable and attempt < 2:
+                    time.sleep(delay)
+                    delay *= 2
+                    continue
+                raise APIError(f"HTTP {exc.code} from {url}: {message}") from exc
     except HTTPError as exc:
         body = exc.read() if exc.fp else b""
         message = body.decode("utf-8", errors="replace")[:300]
@@ -157,6 +171,7 @@ class OpenAIImageClient:
     base_url: str
     api_key: str
     model: str
+    quality: str = "auto"
     timeout: float = 300.0
 
     def _headers(self) -> dict[str, str]:
@@ -177,24 +192,82 @@ class OpenAIImageClient:
             return "1024x1536"
         return None
 
-    def generate(self, prompt: str, aspect_ratio: str | None = None) -> bytes:
+    def _decode_image_bytes(self, body: bytes, headers: dict[str, str]) -> bytes:
+        content_type = headers.get("content-type", "")
+        if "image/" in content_type:
+            return body
+
+        payload = json.loads(body.decode("utf-8"))
+        if isinstance(payload, dict):
+            for key in ("image_base64", "b64_json", "base64"):
+                value = payload.get(key)
+                if isinstance(value, str) and value:
+                    return base64.b64decode(value)
+            data = payload.get("data")
+            if isinstance(data, list) and data:
+                first = data[0]
+                if isinstance(first, dict):
+                    if isinstance(first.get("b64_json"), str):
+                        return base64.b64decode(first["b64_json"])
+                    if isinstance(first.get("image_base64"), str):
+                        return base64.b64decode(first["image_base64"])
+                    if isinstance(first.get("url"), str):
+                        download_body, download_headers = _http_json(
+                            "GET", first["url"], {}, None, self.timeout
+                        )
+                        return self._decode_image_bytes(download_body, download_headers)
+            if isinstance(payload.get("image"), str):
+                value = payload["image"]
+                if value.startswith("http"):
+                    download_body, download_headers = _http_json(
+                        "GET", value, {}, None, self.timeout
+                    )
+                    return self._decode_image_bytes(download_body, download_headers)
+        raise APIError("OpenAI image response did not include image bytes")
+
+    def _generate_via_images_api(self, prompt: str, aspect_ratio: str | None) -> bytes:
         payload: dict[str, Any] = {"model": self.model, "prompt": prompt}
         size = self._size_from_aspect_ratio(aspect_ratio)
         if size:
             payload["size"] = size
-        payload["quality"] = "high"
-        body, _headers = _http_json(
+        payload["quality"] = self.quality
+        body, headers = _http_json(
             "POST",
             self.base_url.rstrip("/") + "/images/generations",
             self._headers(),
             payload,
             self.timeout,
         )
+        return self._decode_image_bytes(body, headers)
+
+    def _generate_via_responses_api(self, prompt: str) -> bytes:
+        payload = {
+            "model": "gpt-5.4",
+            "input": prompt,
+            "tools": [{"type": "image_generation", "action": "generate"}],
+        }
+        body, _headers = _http_json(
+            "POST",
+            self.base_url.rstrip("/") + "/responses",
+            self._headers(),
+            payload,
+            self.timeout,
+        )
         data = json.loads(body.decode("utf-8"))
         if isinstance(data, dict):
-            items = data.get("data")
-            if isinstance(items, list) and items:
-                first = items[0]
-                if isinstance(first, dict) and isinstance(first.get("b64_json"), str):
-                    return base64.b64decode(first["b64_json"])
-        raise APIError("OpenAI image response did not include image bytes")
+            output = data.get("output")
+            if isinstance(output, list):
+                for item in output:
+                    if (
+                        isinstance(item, dict)
+                        and item.get("type") == "image_generation_call"
+                        and isinstance(item.get("result"), str)
+                    ):
+                        return base64.b64decode(item["result"])
+        raise APIError("OpenAI response did not include image bytes")
+
+    def generate(self, prompt: str, aspect_ratio: str | None = None) -> bytes:
+        try:
+            return self._generate_via_images_api(prompt, aspect_ratio)
+        except APIError:
+            return self._generate_via_responses_api(prompt)

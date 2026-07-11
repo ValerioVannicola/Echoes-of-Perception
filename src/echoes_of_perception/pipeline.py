@@ -22,11 +22,18 @@ class VisionResult:
 
     @classmethod
     def from_dict(cls, value: dict[str, Any]) -> "VisionResult":
+        raw_analysis = value.get("analysis") or {}
+        if isinstance(raw_analysis, dict):
+            analysis = raw_analysis
+        elif isinstance(raw_analysis, list):
+            analysis = {"items": raw_analysis}
+        else:
+            analysis = {"summary": str(raw_analysis)}
         return cls(
             persona_id=str(value["persona_id"]),
             persona_name=str(value["persona_name"]),
             iteration=int(value["iteration"]),
-            analysis=dict(value.get("analysis") or {}),
+            analysis=analysis,
             memory=str(value["memory"]),
             generation_prompt=str(value["generation_prompt"]),
         )
@@ -99,6 +106,7 @@ class ExperimentRunner:
             base_url=model_cfg.base_url or "https://api.openai.com/v1",
             api_key=api_key,
             model=model_cfg.model,
+            quality=model_cfg.quality,
             timeout=model_cfg.timeout,
         )
 

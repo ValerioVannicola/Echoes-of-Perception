@@ -31,3 +31,7 @@ def cli() -> None:
     runner = ExperimentRunner(config=config, personas=personas, sequence=sequence)
     artifacts = runner.run(input_image=args.input, experiment_name=args.name)
     print(str(artifacts.root))
+
+
+if __name__ == "__main__":
+    cli()
