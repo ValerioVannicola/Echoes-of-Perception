@@ -122,14 +122,13 @@ class ExperimentRunner:
         vision_client = self._vision_client()
         image_client = self._image_client()
         curator_client = self._curator_client()
-        previous_memory = ""
         current_image_bytes = original_copy.read_bytes()
         current_mime = "image/png"
         memory_chain: list[str] = []
         try:
             for iteration, persona_id in enumerate(self.sequence.personas, start=1):
                 persona = self.personas.personas[persona_id]
-                vision_prompt = build_vision_prompt(persona, previous_memory, iteration)
+                vision_prompt = build_vision_prompt(persona, iteration)
                 vision_data = vision_client.generate_from_image(
                     vision_prompt, current_image_bytes, current_mime
                 )
@@ -155,7 +154,6 @@ class ExperimentRunner:
                 )
                 current_image_bytes = image_bytes
                 current_mime = "image/png"
-                previous_memory = vision_result.memory
 
             first_memory = memory_chain[0] if memory_chain else ""
             last_memory = memory_chain[-1] if memory_chain else ""

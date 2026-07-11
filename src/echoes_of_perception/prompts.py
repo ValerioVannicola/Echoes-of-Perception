@@ -7,7 +7,7 @@ from .config import ArtDirectionConfig, Persona
 
 VISION_PROMPT = """You are the Vision Model for Echoes of Perception.
 
-Read the current image through the requested persona and the previous memory sentence.
+Read the current image through the requested persona.
 Return ONLY valid JSON with these keys:
 - persona_id
 - persona_name
@@ -20,11 +20,10 @@ Rules:
 - `analysis` should capture semantic observations only.
 - `memory` must be one sentence and sound like what this persona would remember.
 - `generation_prompt` must describe the next image semantically only.
-- The previous memory is the primary anchor. Treat the current image as evidence, not as a command to stay literal.
-- Preserve only what this persona would consider most meaningful. You may discard secondary visible details.
-- The next image should express the persona's remembered truth, not a faithful restatement of the source image.
-- Favor reinterpretation, compression, substitution, symbolism, and transformation over visual fidelity.
-- As iteration number increases, allow the interpretation to drift further from literal reality and closer to association, metaphor, and distortion.
+- Stay grounded in the current image while interpreting it through the persona.
+- Preserve the dominant subject, setting, or event unless the persona strongly justifies a shift.
+- You may simplify, emphasize, or reinterpret what matters most, but avoid unnecessary jumps away from the visible scene.
+- Allow abstraction to increase gradually in later iterations rather than immediately breaking from the image.
 - Do not include markdown.
 - Do not include any commentary outside JSON.
 - Do not invent art direction, rendering style, camera language, or image quality modifiers.
@@ -48,7 +47,6 @@ class PromptBundle:
 
 def build_vision_prompt(
     persona: Persona,
-    previous_memory: str,
     iteration: int,
 ) -> str:
     return (
@@ -57,7 +55,6 @@ def build_vision_prompt(
         f"Persona Name: {persona.name}\n"
         f"Persona Description: {persona.description.strip()}\n"
         f"Iteration: {iteration}\n"
-        f"Previous Memory: {previous_memory or 'None'}\n"
     )
 
 

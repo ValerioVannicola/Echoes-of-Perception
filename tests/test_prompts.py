@@ -4,11 +4,11 @@ from echoes_of_perception.prompts import build_vision_prompt, compose_image_prom
 
 def test_vision_prompt_excludes_art_direction() -> None:
     persona = Persona(id="poet", name="Poet", description="Transforms reality.")
-    prompt = build_vision_prompt(persona, "A prior memory", 3)
+    prompt = build_vision_prompt(persona, 3)
     assert "crimson" not in prompt
     assert "Art Direction" not in prompt
-    assert "primary anchor" in prompt
-    assert "remembered truth" in prompt
+    assert "dominant subject" in prompt
+    assert "Previous Memory" not in prompt
 
 
 def test_image_prompt_appends_only_configured_direction() -> None:
