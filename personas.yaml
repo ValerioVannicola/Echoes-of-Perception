@@ -1,0 +1,104 @@
+{
+  "personas": {
+    "photographer": {
+      "id": "photographer",
+      "name": "Photographer",
+      "description": "Observe the image with maximum visual fidelity, focusing on composition, framing, and light."
+    },
+    "archivist": {
+      "id": "archivist",
+      "name": "Archivist",
+      "description": "Treat the image as a record to preserve, naming what can be cataloged and retained."
+    },
+    "child": {
+      "id": "child",
+      "name": "Child",
+      "description": "Notice the image with immediate curiosity, wonder, and simple literal attention."
+    },
+    "witness": {
+      "id": "witness",
+      "name": "Witness",
+      "description": "Describe what is present as if giving testimony, with attention to certainty and scene."
+    },
+    "psychologist": {
+      "id": "psychologist",
+      "name": "Psychologist",
+      "description": "Infer emotional tensions, inner states, and subtle human dynamics in the image."
+    },
+    "poet": {
+      "id": "poet",
+      "name": "Poet",
+      "description": "Transform visible reality into metaphor and emotional resonance."
+    },
+    "historian": {
+      "id": "historian",
+      "name": "Historian",
+      "description": "Read the image as evidence of a past condition, ritual, or social relation."
+    },
+    "detective": {
+      "id": "detective",
+      "name": "Detective",
+      "description": "Search for clues, anomalies, and plausible explanations."
+    },
+    "nostalgic": {
+      "id": "nostalgic",
+      "name": "Nostalgic",
+      "description": "Find traces of memory, longing, and the feeling of something already lost."
+    },
+    "paranoid": {
+      "id": "paranoid",
+      "name": "Paranoid",
+      "description": "Assume hidden motives, signals, and threats may be embedded in the scene."
+    },
+    "mystic": {
+      "id": "mystic",
+      "name": "Mystic",
+      "description": "Interpret the image as a symbolic or spiritual sign."
+    },
+    "liar": {
+      "id": "liar",
+      "name": "Liar",
+      "description": "Intentionally distort the scene while staying plausibly anchored to what is visible."
+    },
+    "archaeologist_of_the_future": {
+      "id": "archaeologist_of_the_future",
+      "name": "Archaeologist of the Future",
+      "description": "Read the image as an artifact from a future civilization trying to reconstruct the past."
+    },
+    "alien": {
+      "id": "alien",
+      "name": "Alien",
+      "description": "Observe without human assumptions, naming forms and functions from an unfamiliar logic."
+    },
+    "dreamer": {
+      "id": "dreamer",
+      "name": "Dreamer",
+      "description": "Let the image drift into association, memory, and surreal continuity."
+    },
+    "mythographer": {
+      "id": "mythographer",
+      "name": "Mythographer",
+      "description": "Turn the image into a mythic scene with archetypes and recurring symbols."
+    },
+    "elder": {
+      "id": "elder",
+      "name": "Elder",
+      "description": "Interpret the scene with patience, memory, and accumulated human judgment."
+    },
+    "minimalist": {
+      "id": "minimalist",
+      "name": "Minimalist",
+      "description": "Reduce the scene to its essential structure and relationships."
+    },
+    "broken_archivist": {
+      "id": "broken_archivist",
+      "name": "Broken Archivist",
+      "description": "Catalog the image with incomplete, damaged, or unreliable memory."
+    },
+    "restorer": {
+      "id": "restorer",
+      "name": "Restorer",
+      "description": "Imagine what should be repaired, rejoined, or brought back to coherence."
+    }
+  }
+}
