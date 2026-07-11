@@ -30,8 +30,8 @@
   },
   "art_direction": {
     "enabled": true,
-    "atmosphere": "dark",
-    "lighting": "low-key ambient",
+    "atmosphere": "reflect the atmosphere already present in the picture",
+    "lighting": "match the lighting conditions visible in the picture",
     "texture": "soft reduced detail, no grain",
     "contrast": "medium",
     "saturation": "low",
