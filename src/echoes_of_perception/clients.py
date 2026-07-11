@@ -4,6 +4,7 @@ import base64
 import json
 import time
 from dataclasses import dataclass
+from http.client import IncompleteRead
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -87,6 +88,14 @@ def _http_json(
                         key.lower(): value for key, value in response.headers.items()
                     }
                     return body, response_headers
+            except IncompleteRead as exc:
+                if attempt < 2:
+                    time.sleep(delay)
+                    delay *= 2
+                    continue
+                raise APIError(
+                    f"Incomplete response from {url}: received {len(exc.partial)} bytes"
+                ) from exc
             except HTTPError as exc:
                 body = exc.read() if exc.fp else b""
                 message = body.decode("utf-8", errors="replace")[:300]
@@ -105,7 +114,19 @@ def _http_json(
 
 def _is_transient_http_error(error: APIError) -> bool:
     text = str(error).lower()
-    return any(signal in text for signal in ("http 429", "http 500", "http 502", "http 503", "http 504"))
+    return any(
+        signal in text
+        for signal in (
+            "http 429",
+            "http 500",
+            "http 502",
+            "http 503",
+            "http 504",
+            "http 520",
+            "incomplete response",
+            "cannot reach",
+        )
+    )
 
 
 @dataclass
@@ -267,7 +288,27 @@ class OpenAIImageClient:
         raise APIError("OpenAI response did not include image bytes")
 
     def generate(self, prompt: str, aspect_ratio: str | None = None) -> bytes:
-        try:
-            return self._generate_via_images_api(prompt, aspect_ratio)
-        except APIError:
-            return self._generate_via_responses_api(prompt)
+        delay = 2.0
+        last_error: APIError | None = None
+        for attempt in range(4):
+            try:
+                return self._generate_via_images_api(prompt, aspect_ratio)
+            except APIError as exc:
+                last_error = exc
+                if not _is_transient_http_error(exc):
+                    try:
+                        return self._generate_via_responses_api(prompt)
+                    except APIError as fallback_exc:
+                        raise fallback_exc from exc
+
+            try:
+                return self._generate_via_responses_api(prompt)
+            except APIError as exc:
+                last_error = exc
+                if attempt == 3 or not _is_transient_http_error(exc):
+                    break
+
+            time.sleep(delay)
+            delay *= 2
+
+        raise APIError(f"OpenAI image generation failed: {last_error}") from last_error
